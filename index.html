@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-HK" data-style="bank">
+<html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,30 +7,12 @@
 <meta name="description" content="香港薪俸稅扣稅計算機：輸入全年入息、有冇強積金及家庭免稅額，即時計出投保合資格延期年金（QDAP）同自願醫保（VHIS）可以慳幾多稅，附稅單明細同稅階梯圖解。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK:wght@400;600;900&family=Libre+Franklin:wght@500;800;900&family=Playfair+Display:wght@700;900&family=Outfit:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK:wght@400;600;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffe3dc,#1c1512);--paper:light-dark(#fffaf7,#271d19);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5e5350,#b9aaa3);
---teal:light-dark(#0d7680,#0f5f67);--tealink:light-dark(#0d7680,#4cc3cd);--claret:light-dark(#990f3d,#ff6f97);--line:light-dark(#ecc8bd,#4a3a33);
---num:"Libre Franklin","Chiron Hei HK",sans-serif;
---heroink:#fdf3ef;--big:#ffe3dc;--bar:light-dark(#d9c9c2,#3d3533);--hot:light-dark(#ff6f97,#990f3d)}
-:root[data-style=bank]{
 --bg:light-dark(#f4efe4,#0b1220);--paper:light-dark(#fffdf8,#131c2c);--ink:light-dark(#141a24,#efe9dc);--mute:light-dark(#5b6270,#a8afbd);
 --teal:light-dark(#0f1b2d,#0a1322);--tealink:light-dark(#1f4e79,#7fb0e0);--claret:light-dark(#8a5a12,#e0b964);--line:light-dark(#e2d8c4,#2a3548);
 --num:"Playfair Display","Chiron Hei HK",serif;--heroink:#f3ecdc;--big:#e0b964;--bar:light-dark(#cfd6e2,#34405a);--hot:light-dark(#e0b964,#8a5a12)}
-:root[data-style=fresh]{
---bg:light-dark(#eef2f1,#0d1a17);--paper:light-dark(#ffffff,#14241f);--ink:light-dark(#10231a,#e6f2ec);--mute:light-dark(#557064,#9bb5a8);
---teal:light-dark(#1d4b45,#16332f);--tealink:light-dark(#1f6f65,#6fd0c2);--claret:light-dark(#d4472e,#ff8a70);--line:light-dark(#d6e4dc,#2a4136);
---num:"Outfit","Chiron Hei HK",sans-serif;--heroink:#f2fff8;--big:#fff3c4;--bar:light-dark(#cfe0dc,#2c4440);--hot:light-dark(#ffa07a,#d4472e)}
-:root[data-style=fresh] fieldset{background:var(--paper);border:0;border-radius:14px;padding:20px 20px 6px;box-shadow:0 6px 20px -10px rgba(20,60,55,.3)}
-:root[data-style=fresh] legend{float:left;width:100%;padding:0 0 12px;margin-bottom:14px;border-bottom:1.5px solid var(--line);font-size:20px;color:var(--tealink)}
-:root[data-style=fresh] legend+*{clear:both}
-:root[data-style=fresh] .receipt{border-radius:14px}:root[data-style=fresh] .receipt::before,:root[data-style=fresh] .receipt::after{display:none}
-:root[data-style=bank] .receipt{box-shadow:0 18px 40px -20px rgba(10,20,40,.4)}
-.styles{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);margin:0 0 18px}
-.styles button{font:inherit;font-size:13px;color:inherit;background:none;border:0;border-radius:999px;padding:6px 12px;min-height:32px;cursor:pointer;display:flex;align-items:center;gap:6px}
-.styles button[aria-pressed=true]{background:var(--heroink);color:var(--teal)}
-.styles i{width:10px;height:10px;border-radius:50%;display:inline-block}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Chiron Hei HK","Noto Sans HK",system-ui,sans-serif;overflow-x:clip}
@@ -80,7 +62,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--big);border:3px solid var(--claret)}
 
 /* receipt */
-.receipt{background:var(--paper);padding:26px 24px 30px;position:relative;box-shadow:0 18px 40px -20px rgba(80,20,30,.35);
+.receipt{background:var(--paper);padding:26px 24px 30px;position:relative;box-shadow:0 18px 40px -20px rgba(10,20,40,.4);
  --z:radial-gradient(circle at 8px 0,transparent 7px,var(--paper) 7.5px);}
 .receipt::before,.receipt::after{content:"";position:absolute;left:0;right:0;height:10px;background:var(--z);background-size:16px 10px}
 .receipt::before{top:-9px;transform:scaleY(-1)}
@@ -157,11 +139,6 @@ footer p{font-size:13px;color:var(--mute);margin:0;max-width:80ch}
 <header>
  <div class="wrap hero">
   <div>
-   <div class="styles rise" id="styles" role="group" aria-label="揀風格">
-    <button type="button" data-s="bank"><i style="background:#e0b964"></i>深藍金</button>
-    <button type="button" data-s="fresh"><i style="background:#6fd0c2"></i>深綠卡片</button>
-    <button type="button" data-s="paper"><i style="background:#ff8fae"></i>報紙粉紅</button>
-   </div>
    <p class="kicker rise">香港薪俸稅 · 扣稅年金（QDAP）＋ 自願醫保（VHIS）</p>
    <h1 class="rise d1">扣稅年金＋自願醫保，<br>今年慳到幾多稅？</h1>
    <p class="lede rise d2">填低年薪、有冇強積金同家庭狀況，即刻計出今年要交幾多稅，同埋做扣稅年金或自願醫保之後慳返幾多。所有數字只留喺你部機，唔會傳出去。</p>
@@ -448,10 +425,6 @@ $('addvh').addEventListener('click',()=>{
   if(k>=10)$('addvh').hidden=true;
 });
 $('curve').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setVal('qdap',b.dataset.q)});
-const setStyle=s=>{document.documentElement.dataset.style=s;for(const b of $('styles').children)b.setAttribute('aria-pressed',b.dataset.s===s);try{localStorage.qdapStyle=s}catch{}};
-$('styles').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setStyle(b.dataset.s)});
-let saved;try{saved=localStorage.qdapStyle}catch{}
-setStyle(['bank','fresh','paper'].includes(saved)?saved:'bank');
 // one shared tooltip for anything with data-tip (mouse hover and keyboard focus)
 const tip=$('tip');
 const showTip=(el,x,y)=>{tip.innerHTML=el.dataset.tip;const w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=Math.max(8,y-tip.offsetHeight-14)+'px';tip.style.opacity=1};
