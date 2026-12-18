@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>扣稅年金慳稅計算機</title>
-<meta name="description" content="香港薪俸稅計算機：輸入全年入息、強積金、免稅額同子女父母資料，即時計出要交幾多稅，同埋買合資格延期年金（QDAP）或強積金可扣稅自願供款（TVC）之後可以慳幾多。頂部大字顯示慳稅金額，可以揀三款風格（深綠白卡片、深藍金、報紙粉紅），下面有稅階梯圖同供款對比圖，右邊係收據款式嘅稅單估算，長條對比有供同冇供嘅稅款。類似稅務局簡易稅款計算機。">
+<title>扣稅年金及自願醫保慳稅計算機</title>
+<meta name="description" content="香港薪俸稅扣稅計算機：輸入全年入息、有冇強積金及家庭免稅額，即時計出投保合資格延期年金（QDAP）同自願醫保（VHIS）可以慳幾多稅，附稅單明細同稅階梯圖解。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK:wght@400;600;900&family=Libre+Franklin:wght@500;800;900&family=Playfair+Display:wght@700;900&family=Outfit:wght@500;700;900&display=swap" rel="stylesheet">
@@ -48,11 +48,17 @@ h1{font-weight:900;font-size:clamp(34px,5.4vw,52px);line-height:1.08;margin:0 0 
 .lede{font-size:17px;opacity:.9;margin:0;max-width:34em}
 .win{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:22px 24px;position:relative;backdrop-filter:blur(2px)}
 .win h2{font-size:17px;font-weight:600;margin:0}
+.winhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rst{font:inherit;font-size:13px;color:inherit;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 14px;min-height:38px;cursor:pointer;transition:background .2s}
+.rst:hover{background:rgba(255,255,255,.22)}
 .big{font:900 clamp(52px,9vw,88px)/1 var(--num);letter-spacing:-.02em;margin:6px 0 8px;color:var(--big);font-variant-numeric:tabular-nums}
 #sum{margin:0 0 18px;font-size:15px;opacity:.92;min-height:1.6em}
+.slide+.slide{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.16)}
 .slide label{font-size:15px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .slide b{font:800 18px var(--num)}
 .slide small{display:block;opacity:.75;font-size:13px;margin-top:2px}
+.addbtn{font:inherit;font-size:14px;min-height:44px;padding:6px 16px;border-radius:999px;border:1.5px dashed var(--line);background:none;color:var(--tealink);font-weight:600;cursor:pointer;margin:2px 0 10px}
+.addbtn:hover{border-color:var(--tealink)}
 
 /* body */
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;padding-block:32px 56px;align-items:start}
@@ -156,18 +162,23 @@ footer p{font-size:13px;color:var(--mute);margin:0;max-width:80ch}
     <button type="button" data-s="fresh"><i style="background:#6fd0c2"></i>深綠卡片</button>
     <button type="button" data-s="paper"><i style="background:#ff8fae"></i>報紙粉紅</button>
    </div>
-   <p class="kicker rise">香港薪俸稅 · 扣稅年金（QDAP）／強積金 TVC</p>
-   <h1 class="rise d1">供扣稅年金，<br>今年慳到幾多稅？</h1>
-   <p class="lede rise d2">填低入息同家庭狀況，即刻計出今年要交幾多稅，同埋供年金之後慳返幾多。所有數字只留喺你部機，唔會傳出去。</p>
+   <p class="kicker rise">香港薪俸稅 · 扣稅年金（QDAP）＋ 自願醫保（VHIS）</p>
+   <h1 class="rise d1">扣稅年金＋自願醫保，<br>今年慳到幾多稅？</h1>
+   <p class="lede rise d2">填低年薪、有冇強積金同家庭狀況，即刻計出今年要交幾多稅，同埋做扣稅年金或自願醫保之後慳返幾多。所有數字只留喺你部機，唔會傳出去。</p>
   </div>
   <section class="win rise d3" aria-live="polite">
-   <h2>你可以慳</h2>
+   <div class="winhead"><h2>今年合共可慳稅</h2><button type="reset" class="rst" id="rst">重設資料</button></div>
    <div class="big" id="save">$0</div>
    <p id="sum"></p>
    <div class="slide">
-    <label for="qdap"><span>今年供年金／TVC</span><b id="qv"></b></label>
+    <label for="qdap"><span>扣稅年金保費（QDAP）</span><b id="qv"></b></label>
     <input id="qdap" type="range" min="0" max="60000" step="1000" value="60000">
-    <small id="qcapnote">年金同 TVC 合計，每人最多扣 $60,000</small>
+    <small id="qcapnote">每人每年最多扣 $60,000（與強積金 TVC 共用上限）</small>
+   </div>
+   <div class="slide">
+    <label for="vhslide"><span id="vhlbl">自願醫保保費（VHIS）</span><b id="vhv"></b></label>
+    <input id="vhslide" type="range" min="0" max="8000" step="500" value="0">
+    <small>每位受保親屬最多扣 $8,000；多人投保可喺下方逐格填</small>
    </div>
   </section>
  </div>
@@ -176,34 +187,43 @@ footer p{font-size:13px;color:var(--mute);margin:0;max-width:80ch}
 <div class="wrap cols">
  <div class="rise d3">
   <fieldset>
-   <legend>入息</legend>
+   <legend>入息同強積金</legend>
    <label>課稅年度
    <select id="year"><option value="2627">2026/27（2026年4月至2027年3月）</option><option value="2526">2025/26（2025年4月至2026年3月）</option></select></label>
    <label>全年入息（HK$）<small>人工、花紅、津貼等全部加埋</small>
    <input id="income" type="number" inputmode="numeric" min="0" step="1000" value="600000"></label>
    <div class="chips" id="chips" aria-label="快速揀月薪"></div>
-   <label>強積金強制性供款（HK$）<small>留空就自動計：入息 5%，上限 $18,000</small>
-   <input id="mpf" type="number" inputmode="numeric" min="0" step="100" placeholder="自動計"></label>
-   <label>其他扣除（HK$）<small>例如租金、居所貸款利息、慈善捐款、進修開支；請填已計上限嘅金額</small>
-   <input id="other" type="number" inputmode="numeric" min="0" step="100" value="0"></label>
-   <p class="lbl">自願醫保保費（HK$）<small>每個受保人（你、配偶、子女、父母等）填一格全年保費，每人最多扣 $8,000；多過 4 個人就將其餘填入「其他扣除」</small></p>
-   <div class="row">
-    <label>受保人 1<input id="vh1" type="number" inputmode="numeric" min="0" step="100" value="0"></label>
-    <label>受保人 2<input id="vh2" type="number" inputmode="numeric" min="0" step="100" value="0"></label>
-    <label>受保人 3<input id="vh3" type="number" inputmode="numeric" min="0" step="100" value="0"></label>
-    <label>受保人 4<input id="vh4" type="number" inputmode="numeric" min="0" step="100" value="0"></label>
+   <label>強積金強制性供款（HK$）<small>僱員一般按入息 5% 計（上限 $18,000）；公務員／公積金／自僱無強積金可撳「冇強積金」</small>
+   <input id="mpf" type="number" inputmode="numeric" min="0" max="18000" step="100" placeholder="自動計"></label>
+   <div class="chips" id="mpfchips" role="group" aria-label="有冇強積金">
+    <button type="button" data-mpf="auto" aria-pressed="true">有強積金（自動計）</button>
+    <button type="button" data-mpf="none" aria-pressed="false">冇強積金（$0）</button>
    </div>
   </fieldset>
 
   <fieldset>
-   <legend>家庭狀況</legend>
+   <legend>扣稅年金 ＆ 自願醫保</legend>
+   <label>扣稅年金全年保費（QDAP，HK$）<small>與上方滑桿同步；每人每年最多扣 $60,000（與強積金 TVC 共用上限）</small>
+   <input id="qdapNum" type="number" inputmode="numeric" min="0" step="1000" value="60000"></label>
+   <p class="lbl">自願醫保全年保費（VHIS，HK$）<small>每位受保親屬（自己、配偶、子女、父母等）填一格，每人最多扣 $8,000</small></p>
+   <div class="row" id="vhlist">
+    <label>受保人 1（自己）<input id="vh1" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>
+    <label>受保人 2<input id="vh2" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>
+    <label>受保人 3<input id="vh3" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>
+    <label>受保人 4<input id="vh4" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>
+   </div>
+   <button type="button" class="addbtn" id="addvh">+ 新增受保家庭成員（最多 10 人）</button>
+  </fieldset>
+
+  <fieldset>
+   <legend>家庭狀況 ＆ 其他扣除</legend>
    <label>婚姻狀況
    <select id="status"><option value="single">單身</option><option value="married">已婚，配偶冇收入（合併評稅）</option><option value="both">已婚，兩個都有收入</option><option value="sp">單親</option></select></label>
    <div class="row" id="spouse" hidden>
-    <label>配偶全年入息（HK$）<input id="sincome" type="number" inputmode="numeric" min="0" step="1000" value="0"></label>
+    <label>配偶全年入息（HK$）<input id="sincome" type="number" inputmode="numeric" min="0" step="1000" placeholder="0"></label>
     <label>配偶強積金供款（HK$）<input id="smpf" type="number" inputmode="numeric" min="0" step="100" placeholder="自動計"></label>
    </div>
-   <p class="hint" id="spousehint" hidden>會分開評稅同合併評稅各計一次，揀稅少嗰個。子女同父母免稅額計入收入較高嗰位；年金先放入收入較高嗰位（每人上限 $60,000）。</p>
+   <p class="hint" id="spousehint" hidden>會分開評稅同合併評稅各計一次，揀稅少嗰個。子女同父母免稅額、自願醫保計入收入較高嗰位；年金先放入收入較高嗰位（每人上限 $60,000）。</p>
    <div class="row">
     <label>子女人數<input id="kids" type="number" inputmode="numeric" min="0" max="9" value="0"></label>
     <label>其中近兩年出生<small id="nbhint">2025年4月1日或之後出生</small><input id="newborn" type="number" inputmode="numeric" min="0" max="9" value="0"></label>
@@ -215,16 +235,18 @@ footer p{font-size:13px;color:var(--mute);margin:0;max-width:80ch}
     <label>其中同住<input id="p55l" type="number" inputmode="numeric" min="0" value="0"></label>
    </div>
    <label>其他免稅額（HK$）<small>例如供養兄弟姊妹、傷殘人士免稅額</small>
-   <input id="otherA" type="number" inputmode="numeric" min="0" step="1000" value="0"></label>
+   <input id="otherA" type="number" inputmode="numeric" min="0" step="1000" placeholder="0"></label>
+   <label>其他扣除（HK$）<small>例如租金、居所貸款利息、慈善捐款、進修開支；請填已計上限嘅金額</small>
+   <input id="other" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>
   </fieldset>
  </div>
 
  <section class="receipt rise d4">
   <h2>稅單估算</h2>
-  <p class="sub">有供同冇供年金，逐行對比</p>
+  <p class="sub">買扣稅產品前後，逐行對比</p>
   <div class="bars" id="bars"></div>
   <dl id="kpi"></dl>
-  <table><thead><tr><th>項目</th><th>冇供年金</th><th>有供年金</th></tr></thead><tbody id="tb"></tbody></table>
+  <table><thead><tr><th scope="col">項目</th><th scope="col">扣稅前</th><th scope="col">扣稅後</th></tr></thead><tbody id="tb"></tbody></table>
   <p class="note" id="rebate"></p>
  </section>
 </div>
@@ -235,11 +257,11 @@ footer p{font-size:13px;color:var(--mute);margin:0;max-width:80ch}
   <h2>點解慳得到？睇你嘅稅階梯</h2>
   <p id="stairnote"></p>
   <div class="stairs" id="stairs"></div>
-  <div class="key" id="stairkey"><span><i></i>要交稅嘅入息</span><span><i class="cut"></i>供年金扣走咗（唔使再交稅）</span></div>
+  <div class="key" id="stairkey"><span><i></i>扣稅後仍要交稅嘅入息</span><span><i class="cut"></i>年金／自願醫保扣走咗（唔使交稅）</span></div>
 </div>
 <div class="blk">
-  <h2>供幾多最抵？</h2>
-  <p id="curvenote">每條柱係供嗰個金額慳到嘅稅。撳一條柱，上面就會用嗰個金額計。</p>
+  <h2>扣稅年金供幾多最抵？</h2>
+  <p id="curvenote">每條柱係供嗰個年金金額慳到嘅稅（已計入你填咗嘅自願醫保）。撳一條柱，上面就會用嗰個金額計。</p>
   <div class="curve" id="curve"></div>
 </div>
 <div class="blk">
@@ -253,7 +275,7 @@ footer p{font-size:13px;color:var(--mute);margin:0;max-width:80ch}
 </section>
 
 <footer class="wrap">
- <p>稅率：累進 2%、6%、10%、14%，每級 $50,000，之後 17%；標準稅率首 $500 萬 15%、其餘 16%，兩者取較低。2026/27 基本免稅額 $145,000、已婚 $290,000、子女每名 $140,000（資料來源：稅務局及 GovHK，2026年5月版）。自願醫保每名受保人最多扣 $8,000。夫婦兩個都有收入時，分開評稅同合併評稅各計一次，取較低。呢個計算機只作估算，唔係稅務意見；個人入息課稅等情況未計，以稅務局評稅為準。</p>
+ <p>稅率：累進 2%、6%、10%、14%，每級 $50,000，之後 17%；標準稅率首 $500 萬 15%、其餘 16%，兩者取較低。2026/27 基本免稅額 $145,000、已婚 $290,000、子女每名 $140,000（資料來源：稅務局及 GovHK，2026年5月版）。合資格延期年金（QDAP）與強積金可扣稅自願供款（TVC）合計每人每年最多扣 $60,000；自願醫保（VHIS）每名受保親屬最多扣 $8,000。夫婦兩個都有收入時，分開評稅同合併評稅各計一次，取較低。呢個計算機只作估算，唔係稅務意見；個人入息課稅等情況未計，以稅務局評稅為準。</p>
 </footer>
 </form>
 
@@ -298,39 +320,53 @@ function household(y,p){
     const t=tax({income:p.inc,mpf:p.mpf,other:p.other,vhis:p.vhis,allow:(p.status==='married'?y.married:y.basic)+(p.status==='sp'&&p.kids>0?y.sp:0)+p.fam,qdap:p.q,cut:y.cut});
     return {final:t.final,one:t};
   }
-  // shortcut: family allowances and the first $60,000 of premium go to the higher earner, not an optimised split; fine for most couples
+  // shortcut: family allowances, VHIS and the first $60,000 of QDAP go to the higher earner, not an optimised split; fine for most couples
   const hi=p.inc>=p.sinc,qHi=Math.min(p.q,60000),qLo=Math.min(p.q-qHi,60000);
-  const A=tax({income:p.inc,mpf:p.mpf,other:p.other,vhis:p.vhis,allow:y.basic+(hi?p.fam:0),qdap:hi?qHi:qLo,cut:y.cut});
-  const B=tax({income:p.sinc,mpf:p.smpf,other:0,allow:y.basic+(hi?0:p.fam),qdap:hi?qLo:qHi,cut:y.cut});
+  const A=tax({income:p.inc,mpf:p.mpf,other:p.other,vhis:hi?p.vhis:0,allow:y.basic+(hi?p.fam:0),qdap:hi?qHi:qLo,cut:y.cut});
+  const B=tax({income:p.sinc,mpf:p.smpf,other:0,vhis:hi?0:p.vhis,allow:y.basic+(hi?0:p.fam),qdap:hi?qLo:qHi,cut:y.cut});
   // shortcut: one-off reduction cap applied once to the joint bill (conservative); check IRD wording if a future budget differs
   const J=tax({income:p.inc+p.sinc,mpf:p.mpf+p.smpf,other:p.other,vhis:p.vhis,allow:y.married+p.fam,qdap:p.q,qcap:120000,cut:y.cut});
   const sep=A.final+B.final,joint=J.final<sep;
   return {final:joint?J.final:sep,one:joint?J:null,joint,A,B,J,sep};
 }
 const autoMpf=(inc,id)=>$(id).value===''?Math.min(inc*.05,18000):Math.min(n(id),18000);
-const vhisDed=()=>['vh1','vh2','vh3','vh4'].reduce((s,id)=>s+Math.min(n(id),8000),0);
+const vhInputs=()=>[...$('vhlist').querySelectorAll('input')];
+const vhisDed=()=>vhInputs().reduce((s,el)=>s+Math.min(Math.max(0,Number(el.value)||0),8000),0);
+const vhisPaid=()=>vhInputs().reduce((s,el)=>s+Math.max(0,Number(el.value)||0),0);
 
 function draw(){
   const y=Y[$('year').value],inc=n('income'),st=$('status').value,both=st==='both';
-  const mpf=autoMpf(inc,'mpf'),vh=vhisDed(),qcap=both?120000:60000;
+  const mpfAuto=Math.min(inc*.05,18000),mpfRaw=$('mpf').value;
+  $('mpf').placeholder=`自動計（${hk(mpfAuto)}）`;
+  $('smpf').placeholder=`自動計（${hk(Math.min(n('sincome')*.05,18000))}）`;
+  for(const b of $('mpfchips').children){
+    b.setAttribute('aria-pressed',b.dataset.mpf==='auto'?mpfRaw==='':mpfRaw!==''&&Number(mpfRaw)===0);
+  }
+  const mpf=autoMpf(inc,'mpf'),vh=vhisDed(),vhPaid=vhisPaid(),qcap=both?120000:60000;
   $('qdap').max=qcap;
-  const q=Math.min(n('qdap'),qcap);
+  const qPaid=n('qdapNum'),q=Math.min(qPaid,qcap);
+  $('qdap').value=q;
+  $('vhslide').value=Math.min(n('vh1'),8000);
+  const extraVh=vhInputs().slice(1).some(el=>Number(el.value)>0);
+  $('vhlbl').textContent=extraVh?'自願醫保（自己＋家人）':'自願醫保保費（VHIS）';
+  $('qv').textContent=qPaid>q?`${hk(q)}（實付 ${hk(qPaid)}）`:hk(q);
+  $('vhv').textContent=vhPaid>vh?`${hk(vh)}（實付 ${hk(vhPaid)}）`:hk(vh);
   const p={status:st,kids:n('kids'),inc,mpf,other:n('other'),vhis:vh,sinc:n('sincome'),smpf:autoMpf(n('sincome'),'smpf'),fam:family(y)};
   const H=(qq,vv=vh)=>household(y,{...p,q:qq,vhis:vv});
-  const a=H(0),b=H(q);
-  const save=a.final-b.final,vsave=H(q,0).final-b.final;
+  const a=H(0,0),qOnly=H(q,0),vOnly=H(0,vh),b=H(q,vh);
+  const save=a.final-b.final,qSave=a.final-qOnly.final,vSave=qOnly.final-b.final,ded=q+vh;
   $('spouse').hidden=$('spousehint').hidden=!both;
-  $('qcapnote').textContent=both?'年金同 TVC 合計，兩公婆每人最多扣 $60,000，合共 $120,000':'年金同 TVC 合計，每人最多扣 $60,000';
-  $('qv').textContent=hk(q);
+  $('qcapnote').textContent=both?'兩公婆每人最多扣 $60,000，合共 $120,000（與強積金 TVC 共用上限）':'每人每年最多扣 $60,000（與強積金 TVC 共用上限）';
   $('nbhint').textContent=$('year').value==='2627'?'2025年4月1日或之後出生，可多扣一份':'2025/26 年度內出生，可多扣一份';
   $('save').textContent=hk(save);
-  $('sum').textContent=(q===0?'將上面嘅滑桿拉高，睇吓供年金可以慳幾多。'
-    :save<=0?'你嘅稅款本身已經係 $0（或者被寬減抵銷晒），供年金唔會再慳到稅。'
-    :`每供 $100 慳返 ${hk(save/q*100)}，即係慳稅回報約 ${(save/q*100).toFixed(1)}%。`)
-    +(vsave>0?` 另外自願醫保扣咗 ${hk(vh)}，再慳 ${hk(vsave)}。`:'')
+  $('sum').textContent=(ded===0?'拉動下面滑桿或填寫保費，即睇做扣稅年金或自願醫保可以慳幾多稅。'
+    :save<=0?'你嘅稅款本身已經係 $0（或者被寬減抵銷晒），買扣稅產品唔會再慳到稅。'
+    :`可扣稅保費合共 ${hk(ded)}，慳稅回報約 ${(save/ded*100).toFixed(1)}%（每 $100 可扣稅額慳返 ${hk(save/ded*100)}）。`
+      +(q>0&&vh>0?` 其中年金慳 ${hk(qSave)}、自願醫保慳 ${hk(vSave)}。`:''))
     +(both?` 而家用${b.joint?'合併評稅':'分開評稅'}較抵。`:'');
   const max=Math.max(a.final,1);
-  $('bars').innerHTML=[['冇供年金',a.final,''],['供 '+hk(q)+' 之後',b.final,'with']]
+  const afterLbl=q&&vh?'扣減年金＋醫保後':q?`供年金 ${hk(q)} 之後`:vh?`扣自願醫保 ${hk(vh)} 之後`:'扣稅後';
+  $('bars').innerHTML=[['未買年金／醫保',a.final,''],[afterLbl,b.final,'with']]
     .map(([l,v,c])=>`<div class="bar"><div><span>${l}</span><b>${hk(v)}</b></div><div class="track"><div class="fill ${c}" style="width:${v/max*100}%"></div></div></div>`).join('');
   const neg=x=>x<0?'−'+hk(-x):hk(x);
   let rows;
@@ -339,10 +375,11 @@ function draw(){
     const marg=B1.useStd?(B1.net>5e6?16:15):[2,6,10,14,17][Math.min(4,Math.floor(Math.max(0,B1.net-B1.allow-1)/50000))];
     $('kpi').innerHTML=[['邊際稅率',B1.gross>0?marg+'%':'0%'],['計稅方法',B1.useStd?'標準稅率':'累進稅率'],['免稅額合共',hk(B1.allow)]]
       .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
-    rows=[['全年入息',inc,inc],['減：強積金',-mpf,-mpf],['減：其他扣除',-p.other,-p.other]];
-    if(vh)rows.push(['減：自願醫保',-vh,-vh]);
-    rows.push(['減：年金／TVC',0,-Math.min(q,60000)],
-      ['入息淨額',A1.net,B1.net],['減：免稅額',-A1.allow,-B1.allow],['累進稅',A1.pro,B1.pro],['標準稅',A1.std,B1.std],['應繳稅款（取較低）',A1.gross,B1.gross]);
+    rows=[['全年入息',inc,inc],['減：強積金',-mpf,-mpf]];
+    if(p.other)rows.push(['減：其他扣除',-p.other,-p.other]);
+    if(q||!vh)rows.push(['減：扣稅年金',0,-Math.min(q,60000)]);
+    if(vh)rows.push(['減：自願醫保',0,-vh]);
+    rows.push(['入息淨額',A1.net,B1.net],['減：免稅額',-A1.allow,-B1.allow],['累進稅',A1.pro,B1.pro],['標準稅',A1.std,B1.std],['應繳稅款（取較低）',A1.gross,B1.gross]);
     if(y.cut)rows.push(['減：一次性寬減',-(A1.gross-A1.final),-(B1.gross-B1.final)]);
   }else{
     $('kpi').innerHTML=[['評稅方式',b.joint?'合併評稅':'分開評稅'],['兩人入息合共',hk(inc+p.sinc)],['免稅額（合併）',hk(b.J.allow)]]
@@ -352,11 +389,11 @@ function draw(){
   rows.push(['最終稅款',a.final,b.final]);
   $('tb').innerHTML=rows.map(([l,x,z])=>`<tr><td>${l}</td><td>${neg(x)}</td><td>${neg(z)}</td></tr>`).join('');
   $('rebate').textContent=y.cutNote;
-  const steps=[0,1,2,3,4,5,6].map(i=>i*qcap/6).map(s=>[s,a.final-H(s).final]);
+  const steps=[0,1,2,3,4,5,6].map(i=>i*qcap/6).map(s=>[s,vOnly.final-H(s,vh).final]);
   const top=Math.max(steps[6][1],1);
   $('curve').innerHTML=steps.map(([s,v])=>`<button type="button" data-q="${s}" class="${s===q?'on':''}" aria-label="供 ${hk(s)}，慳 ${hk(v)}"><b>${hk(v)}</b><i style="height:${v/top*72}%"></i><span>${s?s/1000+'k':'唔供'}</span></button>`).join('');
-  // tax ladder: chargeable income split into the 2/6/10/14/17% bands; the QDAP cut comes off the top.
-  // Only drawn when one tax bill covers both cases (single, or joint assessment both with and without the annuity).
+  // tax ladder: chargeable income split into the 2/6/10/14/17% bands; QDAP + VHIS cut comes off the top.
+  // Only drawn when one tax bill covers both cases (single, or joint assessment both with and without the deductions).
   const one=a.one&&b.one,A1=a.one||{net:0,allow:0,pro:0},B1=b.one||A1;
   const c0=Math.max(0,A1.net-A1.allow),c1=Math.max(0,B1.net-B1.allow);
   const bands=[0,50000,100000,150000,200000].map((lo,i)=>{const hi=i<4?lo+50000:Infinity,r=[2,6,10,14,17][i],
@@ -364,20 +401,20 @@ function draw(){
   const wmax=Math.max(1,...bands.map(x=>x.w0));
   const std=!one||A1.useStd||B1.useStd;
   $('stairnote').textContent=!one?'你哋兩公婆分開評稅，每人各自一條稅階梯，呢度唔畫；睇上面稅單就知每人交幾多。'
-    :c0===0?'扣除免稅額之後，你嘅應課稅入息係 $0，本身唔使交稅，所以供年金都慳唔到。'
-    :std?'你嘅入息高到行「標準稅率」：入息淨額一律收 15%（超過 $500 萬嘅部分 16%），所以每供 $100 慳返 $15 左右，唔使睇階梯。'
-    :`稅局將你嘅應課稅入息切成一級級，愈高嗰級稅率愈高。供年金扣走嘅錢係由最高嗰級開始扣，所以頭一筆慳得最多（每 $100 慳 $${bands.at(-1)?.r??0}）。`;
-  $('stairs').innerHTML=(std?[]:bands).map(x=>`<div class="step" data-tip="${x.i<4?`第 ${x.i+1} 級 $50,000`:'餘下部分'}：${hk(x.w0)} × ${x.r}% = 稅 ${hk(x.w0*x.r/100)}${x.cut?`<br>供年金扣走 ${hk(x.cut)}，呢級慳 ${hk(x.cut*x.r/100)}`:''}" tabindex="0">
+    :c0===0?'扣除免稅額之後，你嘅應課稅入息係 $0，本身唔使交稅，所以買扣稅產品都慳唔到。'
+    :std?'你嘅入息高到行「標準稅率」：入息淨額一律收 15%（超過 $500 萬嘅部分 16%），所以每扣 $100 慳返 $15 左右，唔使睇階梯。'
+    :`稅局將你嘅應課稅入息切成一級級，愈高嗰級稅率愈高。扣稅年金同自願醫保扣走嘅錢係由最高嗰級開始扣，所以頭一筆慳得最多（每 $100 慳 $${bands.at(-1)?.r??0}）。`;
+  $('stairs').innerHTML=(std?[]:bands).map(x=>`<div class="step" data-tip="${x.i<4?`第 ${x.i+1} 級 $50,000`:'餘下部分'}：${hk(x.w0)} × ${x.r}% = 稅 ${hk(x.w0*x.r/100)}${x.cut?`<br>年金／醫保扣走 ${hk(x.cut)}，呢級慳 ${hk(x.cut*x.r/100)}`:''}" tabindex="0">
     <span>${x.i<4?`第 ${x.i+1} 級`:'餘下'} · <b>${x.r}%</b></span>
     <span class="trk"><i style="width:${x.w1/wmax*100}%"></i>${x.cut?`<i class="cut" style="width:${x.cut/wmax*100}%"></i>`:''}</span>
     <span>${hk(x.w1*x.r/100)}${x.cut?`<small>慳 ${hk(x.cut*x.r/100)}</small>`:''}</span></div>`).join('');
   $('stairkey').hidden=std||!bands.length;
   if(one)console.assert(Math.abs(bands.reduce((s,x)=>s+x.cut*x.r/100,0)-(A1.pro-B1.pro))<.01,"ladder savings != progressive diff");
-  // real cost: premium paid vs tax given back
-  const own=Math.max(0,q-save);
-  $('costnote').textContent=q?`你供 ${hk(q)}，稅局慳返你 ${hk(save)}，即係實際只係出咗 ${hk(own)}。`:'將上面嘅滑桿拉高，就會見到稅局幫你出咗幾多。';
-  $('cost').innerHTML=q?`<i style="width:${save/q*100}%" data-tip="稅局慳返 ${hk(save)}（${(save/q*100).toFixed(1)}%）"></i><i style="width:${own/q*100}%" data-tip="你自己出 ${hk(own)}"></i>`:'';
-  $('costkey').innerHTML=q?`<div>稅局慳返<b>${hk(save)}</b></div><div style="text-align:end">你自己出<b>${hk(own)}</b></div>`:'';
+  // real cost: total premium paid vs tax given back
+  const paid=qPaid+vhPaid,own=Math.max(0,paid-save),pct=paid?Math.min(100,save/paid*100):0;
+  $('costnote').textContent=paid?`你投保合共 ${hk(paid)}，稅局幫你慳返 ${hk(save)}，即係實際自己只係出咗 ${hk(own)}。`:'拉動上面滑桿或填寫保費，就會見到稅局幫你出咗幾多。';
+  $('cost').innerHTML=paid?`<i style="width:${pct}%" data-tip="稅局慳返 ${hk(save)}（${(save/paid*100).toFixed(1)}%）"></i><i style="width:${100-pct}%" data-tip="你自己出 ${hk(own)}"></i>`:'';
+  $('costkey').innerHTML=paid?`<div>稅局慳返<b>${hk(save)}</b></div><div style="text-align:end">你自己出<b>${hk(own)}</b></div>`:'';
   const m=inc/12;
   for(const c of $('chips').children)c.setAttribute('aria-pressed',Math.abs(c.dataset.m-m)<1);
 }
@@ -391,15 +428,25 @@ for(const [inc,allow] of [[2132500,Y7.basic],[3365000,Y7.married],[4555000,Y7.ma
 console.assert(progressive(200000)===16000,'band total');
 console.assert(Math.round(tax({income:600000,mpf:18000,other:0,allow:145000,qdap:60000,cut:0}).final)===46090,'sample');
 console.assert(Math.round(tax({income:600000,mpf:18000,other:0,vhis:8000,allow:145000,qdap:60000,cut:0}).final)===44730,'vhis');
+console.assert(Math.round(tax({income:600000,mpf:18000,other:0,vhis:8000,allow:145000,qdap:0,cut:0}).final)===54930,'vhis only');
+console.assert(Math.round(tax({income:600000,mpf:0,other:0,allow:145000,qdap:60000,cut:0}).final)===49150,'no mpf');
 const cp={status:'both',kids:0,other:0,vhis:0,fam:0,q:0,mpf:18000};
 console.assert(Math.round(household(Y7,{...cp,inc:600000,sinc:600000,smpf:18000}).final)===112580,'separate');
 console.assert((h=>h.joint&&Math.round(h.final)===99640)(household(Y7,{...cp,inc:1000000,sinc:0,smpf:0})),'joint');
 console.assert(Math.round(household(Y7,{...cp,inc:600000,sinc:600000,smpf:18000,q:120000}).final)===92180,'both 120k');
+console.assert(Math.round(household(Y7,{...cp,inc:200000,mpf:10000,sinc:800000,smpf:18000,vhis:8000}).final)===Math.round(household(Y7,{...cp,inc:200000,mpf:10000,sinc:800000,smpf:18000,vhis:0}).final)-1360,'dual vhis higher earner');
 
 $('chips').innerHTML=[20000,30000,50000,80000,120000].map(m=>`<button type="button" data-m="${m}">月薪 ${m/10000} 萬</button>`).join('');
-// buttons set a field then fire 'input' so draw and the claude.hot restore both see it
+// buttons set a field then fire 'input' so draw updates immediately
 const setVal=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}))};
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setVal('income',b.dataset.m*12)});
+$('mpfchips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setVal('mpf',b.dataset.mpf==='none'?'0':'')});
+$('addvh').addEventListener('click',()=>{
+  const k=vhInputs().length+1;
+  if(k>10)return;
+  $('vhlist').insertAdjacentHTML('beforeend',`<label>受保人 ${k}<input id="vh${k}" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>`);
+  if(k>=10)$('addvh').hidden=true;
+});
 $('curve').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setVal('qdap',b.dataset.q)});
 const setStyle=s=>{document.documentElement.dataset.style=s;for(const b of $('styles').children)b.setAttribute('aria-pressed',b.dataset.s===s);try{localStorage.qdapStyle=s}catch{}};
 $('styles').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setStyle(b.dataset.s)});
@@ -410,7 +457,16 @@ const tip=$('tip');
 const showTip=(el,x,y)=>{tip.innerHTML=el.dataset.tip;const w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=Math.max(8,y-tip.offsetHeight-14)+'px';tip.style.opacity=1};
 document.addEventListener('pointermove',e=>{const el=e.target.closest?.('[data-tip]');el?showTip(el,e.clientX,e.clientY):tip.style.opacity=0});
 document.addEventListener('focusin',e=>{const el=e.target.closest?.('[data-tip]');if(el){const r=el.getBoundingClientRect();showTip(el,r.left+r.width/2,r.top)}else tip.style.opacity=0});
-$('f').addEventListener('input',draw);
+$('f').addEventListener('input',e=>{
+  if(e.target.id==='qdap')$('qdapNum').value=$('qdap').value;
+  if(e.target.id==='vhslide')$('vh1').value=$('vhslide').value==='0'?'':$('vhslide').value;
+  draw();
+});
+$('f').addEventListener('reset',()=>{
+  while($('vhlist').children.length>4)$('vhlist').lastElementChild.remove();
+  $('addvh').hidden=false;
+  setTimeout(draw,0);
+});
 $('f').addEventListener('submit',e=>e.preventDefault());
 draw();
 }
