@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK" data-style="bank">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>扣稅年金慳稅計算機</title>
+<meta name="description" content="香港薪俸稅計算機：輸入全年入息、強積金、免稅額同子女父母資料，即時計出要交幾多稅，同埋買合資格延期年金（QDAP）或強積金可扣稅自願供款（TVC）之後可以慳幾多。頂部大字顯示慳稅金額，可以揀三款風格（深綠白卡片、深藍金、報紙粉紅），下面有稅階梯圖同供款對比圖，右邊係收據款式嘅稅單估算，長條對比有供同冇供嘅稅款。類似稅務局簡易稅款計算機。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK:wght@400;600;900&family=Libre+Franklin:wght@500;800;900&family=Playfair+Display:wght@700;900&family=Outfit:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe3dc,#1c1512);--paper:light-dark(#fffaf7,#271d19);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5e5350,#b9aaa3);
+--teal:light-dark(#0d7680,#0f5f67);--tealink:light-dark(#0d7680,#4cc3cd);--claret:light-dark(#990f3d,#ff6f97);--line:light-dark(#ecc8bd,#4a3a33);
+--num:"Libre Franklin","Chiron Hei HK",sans-serif;
+--heroink:#fdf3ef;--big:#ffe3dc;--bar:light-dark(#d9c9c2,#3d3533);--hot:light-dark(#ff6f97,#990f3d)}
+:root[data-style=bank]{
+--bg:light-dark(#f4efe4,#0b1220);--paper:light-dark(#fffdf8,#131c2c);--ink:light-dark(#141a24,#efe9dc);--mute:light-dark(#5b6270,#a8afbd);
+--teal:light-dark(#0f1b2d,#0a1322);--tealink:light-dark(#1f4e79,#7fb0e0);--claret:light-dark(#8a5a12,#e0b964);--line:light-dark(#e2d8c4,#2a3548);
+--num:"Playfair Display","Chiron Hei HK",serif;--heroink:#f3ecdc;--big:#e0b964;--bar:light-dark(#cfd6e2,#34405a);--hot:light-dark(#e0b964,#8a5a12)}
+:root[data-style=fresh]{
+--bg:light-dark(#eef2f1,#0d1a17);--paper:light-dark(#ffffff,#14241f);--ink:light-dark(#10231a,#e6f2ec);--mute:light-dark(#557064,#9bb5a8);
+--teal:light-dark(#1d4b45,#16332f);--tealink:light-dark(#1f6f65,#6fd0c2);--claret:light-dark(#d4472e,#ff8a70);--line:light-dark(#d6e4dc,#2a4136);
+--num:"Outfit","Chiron Hei HK",sans-serif;--heroink:#f2fff8;--big:#fff3c4;--bar:light-dark(#cfe0dc,#2c4440);--hot:light-dark(#ffa07a,#d4472e)}
+:root[data-style=fresh] fieldset{background:var(--paper);border:0;border-radius:14px;padding:20px 20px 6px;box-shadow:0 6px 20px -10px rgba(20,60,55,.3)}
+:root[data-style=fresh] legend{float:left;width:100%;padding:0 0 12px;margin-bottom:14px;border-bottom:1.5px solid var(--line);font-size:20px;color:var(--tealink)}
+:root[data-style=fresh] legend+*{clear:both}
+:root[data-style=fresh] .receipt{border-radius:14px}:root[data-style=fresh] .receipt::before,:root[data-style=fresh] .receipt::after{display:none}
+:root[data-style=bank] .receipt{box-shadow:0 18px 40px -20px rgba(10,20,40,.4)}
+.styles{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);margin:0 0 18px}
+.styles button{font:inherit;font-size:13px;color:inherit;background:none;border:0;border-radius:999px;padding:6px 12px;min-height:32px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.styles button[aria-pressed=true]{background:var(--heroink);color:var(--teal)}
+.styles i{width:10px;height:10px;border-radius:50%;display:inline-block}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Chiron Hei HK","Noto Sans HK",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* hero band */
+header{background:var(--teal);color:var(--heroink);position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;opacity:.13;pointer-events:none;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+header::after{content:"$";position:absolute;right:-40px;bottom:-140px;font:900 460px/1 var(--num);color:#fff;opacity:.05;pointer-events:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;padding-block:44px 52px;position:relative;align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:28px 34px}}
+.kicker{font-size:15px;opacity:.85;margin:0 0 10px}
+h1{font-weight:900;font-size:clamp(34px,5.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:-.01em}
+.lede{font-size:17px;opacity:.9;margin:0;max-width:34em}
+.win{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:22px 24px;position:relative;backdrop-filter:blur(2px)}
+.win h2{font-size:17px;font-weight:600;margin:0}
+.big{font:900 clamp(52px,9vw,88px)/1 var(--num);letter-spacing:-.02em;margin:6px 0 8px;color:var(--big);font-variant-numeric:tabular-nums}
+#sum{margin:0 0 18px;font-size:15px;opacity:.92;min-height:1.6em}
+.slide label{font-size:15px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.slide b{font:800 18px var(--num)}
+.slide small{display:block;opacity:.75;font-size:13px;margin-top:2px}
+
+/* body */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;padding-block:32px 56px;align-items:start}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;border-top:2px solid var(--ink);padding:16px 0 4px;margin:0 0 22px}
+legend{font-weight:900;font-size:22px;padding:0 12px 0 0}
+label{display:block;font-size:15px;margin-bottom:14px}
+label small,.lbl small{display:block;color:var(--mute);font-size:13px;line-height:1.45}
+[hidden]{display:none!important}.lbl{font-size:15px;margin:0 0 8px}.hint{font-size:13px;color:var(--mute);line-height:1.5;margin:-4px 0 14px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);margin-top:5px;transition:border-color .2s}
+input:hover,select:hover{border-color:var(--tealink)}
+input[type=number]{font-family:var(--num);font-weight:500;font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--claret);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:end}
+input[type=range]{-webkit-appearance:none;appearance:none;padding:0;border:0;background:none;min-height:44px;margin:4px 0 0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:rgba(255,255,255,.3)}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:rgba(255,255,255,.3)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--big);border:3px solid var(--claret);margin-top:-10px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--big);border:3px solid var(--claret)}
+
+/* receipt */
+.receipt{background:var(--paper);padding:26px 24px 30px;position:relative;box-shadow:0 18px 40px -20px rgba(80,20,30,.35);
+ --z:radial-gradient(circle at 8px 0,transparent 7px,var(--paper) 7.5px);}
+.receipt::before,.receipt::after{content:"";position:absolute;left:0;right:0;height:10px;background:var(--z);background-size:16px 10px}
+.receipt::before{top:-9px;transform:scaleY(-1)}
+.receipt::after{bottom:-9px}
+@media(min-width:821px){.receipt{position:sticky;top:20px}}
+.receipt h2{font-size:22px;font-weight:900;margin:0 0 2px}
+.receipt .sub{color:var(--mute);font-size:13px;margin:0 0 16px;padding-bottom:14px;border-bottom:1.5px dashed var(--line)}
+.bars{margin:6px 0 18px}
+.bar{margin-bottom:14px}
+.bar>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.bar b{font:800 17px var(--num);font-variant-numeric:tabular-nums}
+.track{height:30px;background:var(--bg);border-radius:6px;overflow:hidden;margin-top:5px}
+.fill{height:100%;background:var(--claret);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.fill.with{background:var(--tealink)}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 20px;padding:14px 0;border-block:1.5px dashed var(--line)}
+@media(max-width:420px){dl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+dt{color:var(--mute);font-size:13px}dd{margin:0;font:800 21px/1.3 var(--num)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:start}
+td:not(:first-child),th:not(:first-child){text-align:end;font-family:var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{font-weight:900;font-size:17px;border-bottom:3px double var(--ink);color:var(--claret)}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0;line-height:1.55}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 16px}
+.chips button,.curve button{font:inherit;cursor:pointer;color:var(--ink)}
+.chips button{font-size:14px;min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);transition:background .2s,border-color .2s}
+.chips button:hover{border-color:var(--tealink)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.band{background:var(--ink);color:var(--paper);padding-block:36px 40px}
+.band h2{font-size:clamp(26px,3.6vw,36px);font-weight:900;line-height:1.1;margin:0 0 6px}
+.band p{margin:0 0 22px;opacity:.8;max-width:60ch}
+.curve{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1.4vw,14px);align-items:end;height:240px}
+.curve button{all:unset;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px;border-radius:8px}
+.curve button:focus-visible{outline:3px solid var(--claret);outline-offset:3px}
+.curve i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--bar);transition:height .45s cubic-bezier(.2,.8,.2,1),background .2s;min-height:2px}
+.curve button:hover i{background:var(--tealink)}
+.curve .on i{background:var(--hot)}
+.curve b{font:800 clamp(12px,1.8vw,17px) var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.curve span{font-size:13px;opacity:.75;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.curve i{transition:none}}
+.band h2+p{margin-bottom:22px}.band .blk+.blk{margin-top:44px;padding-top:30px;border-top:1px solid color-mix(in srgb,var(--paper) 20%,transparent)}
+.stairs{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:8.2em minmax(0,1fr) 6.6em;gap:10px;align-items:center;font-size:14px}
+.step>span:last-child{text-align:end;font:700 15px var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.step small{display:block;color:var(--hot);font-weight:800;font-size:13px}
+@media(max-width:520px){.step{grid-template-columns:6.4em minmax(0,1fr) 5.6em;gap:8px;font-size:13px}}
+.trk{display:flex;gap:2px;height:22px}
+.trk i{display:block;height:100%;border-radius:2px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.trk i:first-child{background:var(--bar);border-radius:2px 4px 4px 2px}
+.trk i.cut{background:repeating-linear-gradient(135deg,var(--hot) 0 3px,transparent 3px 7px);box-shadow:inset 0 0 0 1.5px var(--hot);border-radius:2px 4px 4px 2px}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;opacity:.85;margin-top:14px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;background:var(--bar)}
+.key i.cut{background:repeating-linear-gradient(135deg,var(--hot) 0 3px,transparent 3px 7px);box-shadow:inset 0 0 0 1.5px var(--hot)}
+.cost{display:flex;gap:2px;height:46px;margin-bottom:12px}
+.cost i{display:block;height:100%;background:var(--bar);border-radius:4px;transition:width .45s cubic-bezier(.2,.8,.2,1);min-width:4px}
+.cost i:first-child{background:var(--hot)}
+.costkey{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.costkey b{display:block;font:900 clamp(24px,4vw,34px)/1.15 var(--num);font-variant-numeric:tabular-nums}
+.costkey div:first-child b{color:var(--hot)}
+#tip{position:fixed;z-index:9;pointer-events:none;max-width:240px;padding:8px 11px;border-radius:8px;background:var(--paper);color:var(--ink);font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transition:opacity .12s}
+@media(prefers-reduced-motion:reduce){.trk i,.cost i{transition:none}}
+footer{border-top:2px solid var(--ink);padding-block:18px 40px}
+footer p{font-size:13px;color:var(--mute);margin:0;max-width:80ch}
+
+/* load reveal */
+.rise{animation:rise .7s both cubic-bezier(.2,.8,.2,1)}
+.d1{animation-delay:.08s}.d2{animation-delay:.18s}.d3{animation-delay:.28s}.d4{animation-delay:.38s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){.rise{animation:none}.fill,input{transition:none}}
+</style>
+</head>
+<body>
+<form id="f">
+<header>
+ <div class="wrap hero">
+  <div>
+   <div class="styles rise" id="styles" role="group" aria-label="揀風格">
+    <button type="button" data-s="bank"><i style="background:#e0b964"></i>深藍金</button>
+    <button type="button" data-s="fresh"><i style="background:#6fd0c2"></i>深綠卡片</button>
+    <button type="button" data-s="paper"><i style="background:#ff8fae"></i>報紙粉紅</button>
+   </div>
+   <p class="kicker rise">香港薪俸稅 · 扣稅年金（QDAP）／強積金 TVC</p>
+   <h1 class="rise d1">供扣稅年金，<br>今年慳到幾多稅？</h1>
+   <p class="lede rise d2">填低入息同家庭狀況，即刻計出今年要交幾多稅，同埋供年金之後慳返幾多。所有數字只留喺你部機，唔會傳出去。</p>
+  </div>
+  <section class="win rise d3" aria-live="polite">
+   <h2>你可以慳</h2>
+   <div class="big" id="save">$0</div>
+   <p id="sum"></p>
+   <div class="slide">
+    <label for="qdap"><span>今年供年金／TVC</span><b id="qv"></b></label>
+    <input id="qdap" type="range" min="0" max="60000" step="1000" value="60000">
+    <small id="qcapnote">年金同 TVC 合計，每人最多扣 $60,000</small>
+   </div>
+  </section>
+ </div>
+</header>
+
+<div class="wrap cols">
+ <div class="rise d3">
+  <fieldset>
+   <legend>入息</legend>
+   <label>課稅年度
+   <select id="year"><option value="2627">2026/27（2026年4月至2027年3月）</option><option value="2526">2025/26（2025年4月至2026年3月）</option></select></label>
+   <label>全年入息（HK$）<small>人工、花紅、津貼等全部加埋</small>
+   <input id="income" type="number" inputmode="numeric" min="0" step="1000" value="600000"></label>
+   <div class="chips" id="chips" aria-label="快速揀月薪"></div>
+   <label>強積金強制性供款（HK$）<small>留空就自動計：入息 5%，上限 $18,000</small>
+   <input id="mpf" type="number" inputmode="numeric" min="0" step="100" placeholder="自動計"></label>
+   <label>其他扣除（HK$）<small>例如租金、居所貸款利息、慈善捐款、進修開支；請填已計上限嘅金額</small>
+   <input id="other" type="number" inputmode="numeric" min="0" step="100" value="0"></label>
+   <p class="lbl">自願醫保保費（HK$）<small>每個受保人（你、配偶、子女、父母等）填一格全年保費，每人最多扣 $8,000；多過 4 個人就將其餘填入「其他扣除」</small></p>
+   <div class="row">
+    <label>受保人 1<input id="vh1" type="number" inputmode="numeric" min="0" step="100" value="0"></label>
+    <label>受保人 2<input id="vh2" type="number" inputmode="numeric" min="0" step="100" value="0"></label>
+    <label>受保人 3<input id="vh3" type="number" inputmode="numeric" min="0" step="100" value="0"></label>
+    <label>受保人 4<input id="vh4" type="number" inputmode="numeric" min="0" step="100" value="0"></label>
+   </div>
+  </fieldset>
+
+  <fieldset>
+   <legend>家庭狀況</legend>
+   <label>婚姻狀況
+   <select id="status"><option value="single">單身</option><option value="married">已婚，配偶冇收入（合併評稅）</option><option value="both">已婚，兩個都有收入</option><option value="sp">單親</option></select></label>
+   <div class="row" id="spouse" hidden>
+    <label>配偶全年入息（HK$）<input id="sincome" type="number" inputmode="numeric" min="0" step="1000" value="0"></label>
+    <label>配偶強積金供款（HK$）<input id="smpf" type="number" inputmode="numeric" min="0" step="100" placeholder="自動計"></label>
+   </div>
+   <p class="hint" id="spousehint" hidden>會分開評稅同合併評稅各計一次，揀稅少嗰個。子女同父母免稅額計入收入較高嗰位；年金先放入收入較高嗰位（每人上限 $60,000）。</p>
+   <div class="row">
+    <label>子女人數<input id="kids" type="number" inputmode="numeric" min="0" max="9" value="0"></label>
+    <label>其中近兩年出生<small id="nbhint">2025年4月1日或之後出生</small><input id="newborn" type="number" inputmode="numeric" min="0" max="9" value="0"></label>
+   </div>
+   <div class="row">
+    <label>供養父母（60歲或以上）<input id="p60" type="number" inputmode="numeric" min="0" value="0"></label>
+    <label>其中同住<input id="p60l" type="number" inputmode="numeric" min="0" value="0"></label>
+    <label>供養父母（55至59歲）<input id="p55" type="number" inputmode="numeric" min="0" value="0"></label>
+    <label>其中同住<input id="p55l" type="number" inputmode="numeric" min="0" value="0"></label>
+   </div>
+   <label>其他免稅額（HK$）<small>例如供養兄弟姊妹、傷殘人士免稅額</small>
+   <input id="otherA" type="number" inputmode="numeric" min="0" step="1000" value="0"></label>
+  </fieldset>
+ </div>
+
+ <section class="receipt rise d4">
+  <h2>稅單估算</h2>
+  <p class="sub">有供同冇供年金，逐行對比</p>
+  <div class="bars" id="bars"></div>
+  <dl id="kpi"></dl>
+  <table><thead><tr><th>項目</th><th>冇供年金</th><th>有供年金</th></tr></thead><tbody id="tb"></tbody></table>
+  <p class="note" id="rebate"></p>
+ </section>
+</div>
+
+<section class="band">
+ <div class="wrap">
+<div class="blk">
+  <h2>點解慳得到？睇你嘅稅階梯</h2>
+  <p id="stairnote"></p>
+  <div class="stairs" id="stairs"></div>
+  <div class="key" id="stairkey"><span><i></i>要交稅嘅入息</span><span><i class="cut"></i>供年金扣走咗（唔使再交稅）</span></div>
+</div>
+<div class="blk">
+  <h2>供幾多最抵？</h2>
+  <p id="curvenote">每條柱係供嗰個金額慳到嘅稅。撳一條柱，上面就會用嗰個金額計。</p>
+  <div class="curve" id="curve"></div>
+</div>
+<div class="blk">
+  <h2>其實你自己出咗幾多？</h2>
+  <p id="costnote"></p>
+  <div class="cost" id="cost"></div>
+  <div class="costkey" id="costkey"></div>
+</div>
+<div id="tip" role="tooltip"></div>
+ </div>
+</section>
+
+<footer class="wrap">
+ <p>稅率：累進 2%、6%、10%、14%，每級 $50,000，之後 17%；標準稅率首 $500 萬 15%、其餘 16%，兩者取較低。2026/27 基本免稅額 $145,000、已婚 $290,000、子女每名 $140,000（資料來源：稅務局及 GovHK，2026年5月版）。自願醫保每名受保人最多扣 $8,000。夫婦兩個都有收入時，分開評稅同合併評稅各計一次，取較低。呢個計算機只作估算，唔係稅務意見；個人入息課稅等情況未計，以稅務局評稅為準。</p>
+</footer>
+</form>
+
+<script>
+{
+const Y={
+  '2627':{basic:145000,married:290000,sp:145000,child:140000,p60:55000,p55:27500,cut:0,cutNote:'2026/27 年度未知會唔會有一次性寬減（要等2027年2月預算案），所以未計。'},
+  '2526':{basic:132000,married:264000,sp:132000,child:130000,p60:50000,p55:25000,cut:3000,cutNote:'已計 2025/26 一次性寬減：稅款全免，上限 $3,000。'}
+};
+const $=id=>document.getElementById(id);
+const n=id=>Math.max(0,Number($(id).value)||0);
+const hk=x=>'$'+(Math.round(x)||0).toLocaleString('en-US');
+
+function progressive(c){
+  let t=0,left=Math.max(0,c);
+  for(const r of [.02,.06,.10,.14]){const s=Math.min(left,50000);t+=s*r;left-=s}
+  return t+left*.17;
+}
+const standard=net=>Math.max(0,Math.min(net,5e6))*.15+Math.max(0,net-5e6)*.16;
+
+// d: {income,mpf,other,allow,qdap,cut}
+function tax(d){
+  const net=Math.max(0,d.income-d.mpf-d.other-(d.vhis||0)-Math.min(d.qdap,d.qcap||60000));
+  const pro=progressive(net-d.allow),std=standard(net);
+  const gross=Math.min(pro,std);
+  return {net,allow:d.allow,pro,std,useStd:std<pro,gross,final:gross-Math.min(gross,d.cut)};
+}
+
+// kids, parents and other allowances (the part that is not basic/married/single-parent)
+function family(y){
+  const kids=Math.min(9,n('kids')),nb=Math.min(kids,n('newborn'));
+  const p60=n('p60'),p55=n('p55');
+  return (kids+nb)*y.child
+    +(p60+Math.min(p60,n('p60l')))*y.p60
+    +(p55+Math.min(p55,n('p55l')))*y.p55
+    +n('otherA');
+}
+
+// p: {status,kids,inc,mpf,other,vhis,sinc,smpf,fam,q}; returns the household's final tax
+function household(y,p){
+  if(p.status!=='both'){
+    const t=tax({income:p.inc,mpf:p.mpf,other:p.other,vhis:p.vhis,allow:(p.status==='married'?y.married:y.basic)+(p.status==='sp'&&p.kids>0?y.sp:0)+p.fam,qdap:p.q,cut:y.cut});
+    return {final:t.final,one:t};
+  }
+  // shortcut: family allowances and the first $60,000 of premium go to the higher earner, not an optimised split; fine for most couples
+  const hi=p.inc>=p.sinc,qHi=Math.min(p.q,60000),qLo=Math.min(p.q-qHi,60000);
+  const A=tax({income:p.inc,mpf:p.mpf,other:p.other,vhis:p.vhis,allow:y.basic+(hi?p.fam:0),qdap:hi?qHi:qLo,cut:y.cut});
+  const B=tax({income:p.sinc,mpf:p.smpf,other:0,allow:y.basic+(hi?0:p.fam),qdap:hi?qLo:qHi,cut:y.cut});
+  // shortcut: one-off reduction cap applied once to the joint bill (conservative); check IRD wording if a future budget differs
+  const J=tax({income:p.inc+p.sinc,mpf:p.mpf+p.smpf,other:p.other,vhis:p.vhis,allow:y.married+p.fam,qdap:p.q,qcap:120000,cut:y.cut});
+  const sep=A.final+B.final,joint=J.final<sep;
+  return {final:joint?J.final:sep,one:joint?J:null,joint,A,B,J,sep};
+}
+const autoMpf=(inc,id)=>$(id).value===''?Math.min(inc*.05,18000):Math.min(n(id),18000);
+const vhisDed=()=>['vh1','vh2','vh3','vh4'].reduce((s,id)=>s+Math.min(n(id),8000),0);
+
+function draw(){
+  const y=Y[$('year').value],inc=n('income'),st=$('status').value,both=st==='both';
+  const mpf=autoMpf(inc,'mpf'),vh=vhisDed(),qcap=both?120000:60000;
+  $('qdap').max=qcap;
+  const q=Math.min(n('qdap'),qcap);
+  const p={status:st,kids:n('kids'),inc,mpf,other:n('other'),vhis:vh,sinc:n('sincome'),smpf:autoMpf(n('sincome'),'smpf'),fam:family(y)};
+  const H=(qq,vv=vh)=>household(y,{...p,q:qq,vhis:vv});
+  const a=H(0),b=H(q);
+  const save=a.final-b.final,vsave=H(q,0).final-b.final;
+  $('spouse').hidden=$('spousehint').hidden=!both;
+  $('qcapnote').textContent=both?'年金同 TVC 合計，兩公婆每人最多扣 $60,000，合共 $120,000':'年金同 TVC 合計，每人最多扣 $60,000';
+  $('qv').textContent=hk(q);
+  $('nbhint').textContent=$('year').value==='2627'?'2025年4月1日或之後出生，可多扣一份':'2025/26 年度內出生，可多扣一份';
+  $('save').textContent=hk(save);
+  $('sum').textContent=(q===0?'將上面嘅滑桿拉高，睇吓供年金可以慳幾多。'
+    :save<=0?'你嘅稅款本身已經係 $0（或者被寬減抵銷晒），供年金唔會再慳到稅。'
+    :`每供 $100 慳返 ${hk(save/q*100)}，即係慳稅回報約 ${(save/q*100).toFixed(1)}%。`)
+    +(vsave>0?` 另外自願醫保扣咗 ${hk(vh)}，再慳 ${hk(vsave)}。`:'')
+    +(both?` 而家用${b.joint?'合併評稅':'分開評稅'}較抵。`:'');
+  const max=Math.max(a.final,1);
+  $('bars').innerHTML=[['冇供年金',a.final,''],['供 '+hk(q)+' 之後',b.final,'with']]
+    .map(([l,v,c])=>`<div class="bar"><div><span>${l}</span><b>${hk(v)}</b></div><div class="track"><div class="fill ${c}" style="width:${v/max*100}%"></div></div></div>`).join('');
+  const neg=x=>x<0?'−'+hk(-x):hk(x);
+  let rows;
+  if(a.one&&b.one&&!both){
+    const A1=a.one,B1=b.one;
+    const marg=B1.useStd?(B1.net>5e6?16:15):[2,6,10,14,17][Math.min(4,Math.floor(Math.max(0,B1.net-B1.allow-1)/50000))];
+    $('kpi').innerHTML=[['邊際稅率',B1.gross>0?marg+'%':'0%'],['計稅方法',B1.useStd?'標準稅率':'累進稅率'],['免稅額合共',hk(B1.allow)]]
+      .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+    rows=[['全年入息',inc,inc],['減：強積金',-mpf,-mpf],['減：其他扣除',-p.other,-p.other]];
+    if(vh)rows.push(['減：自願醫保',-vh,-vh]);
+    rows.push(['減：年金／TVC',0,-Math.min(q,60000)],
+      ['入息淨額',A1.net,B1.net],['減：免稅額',-A1.allow,-B1.allow],['累進稅',A1.pro,B1.pro],['標準稅',A1.std,B1.std],['應繳稅款（取較低）',A1.gross,B1.gross]);
+    if(y.cut)rows.push(['減：一次性寬減',-(A1.gross-A1.final),-(B1.gross-B1.final)]);
+  }else{
+    $('kpi').innerHTML=[['評稅方式',b.joint?'合併評稅':'分開評稅'],['兩人入息合共',hk(inc+p.sinc)],['免稅額（合併）',hk(b.J.allow)]]
+      .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+    rows=[['你嘅稅（分開評稅）',a.A.final,b.A.final],['配偶嘅稅（分開評稅）',a.B.final,b.B.final],['分開評稅合計',a.sep,b.sep],['合併評稅',a.J.final,b.J.final]];
+  }
+  rows.push(['最終稅款',a.final,b.final]);
+  $('tb').innerHTML=rows.map(([l,x,z])=>`<tr><td>${l}</td><td>${neg(x)}</td><td>${neg(z)}</td></tr>`).join('');
+  $('rebate').textContent=y.cutNote;
+  const steps=[0,1,2,3,4,5,6].map(i=>i*qcap/6).map(s=>[s,a.final-H(s).final]);
+  const top=Math.max(steps[6][1],1);
+  $('curve').innerHTML=steps.map(([s,v])=>`<button type="button" data-q="${s}" class="${s===q?'on':''}" aria-label="供 ${hk(s)}，慳 ${hk(v)}"><b>${hk(v)}</b><i style="height:${v/top*72}%"></i><span>${s?s/1000+'k':'唔供'}</span></button>`).join('');
+  // tax ladder: chargeable income split into the 2/6/10/14/17% bands; the QDAP cut comes off the top.
+  // Only drawn when one tax bill covers both cases (single, or joint assessment both with and without the annuity).
+  const one=a.one&&b.one,A1=a.one||{net:0,allow:0,pro:0},B1=b.one||A1;
+  const c0=Math.max(0,A1.net-A1.allow),c1=Math.max(0,B1.net-B1.allow);
+  const bands=[0,50000,100000,150000,200000].map((lo,i)=>{const hi=i<4?lo+50000:Infinity,r=[2,6,10,14,17][i],
+    w0=Math.max(0,Math.min(c0,hi)-lo),w1=Math.max(0,Math.min(c1,hi)-lo);return {i,r,w0,w1,cut:w0-w1}}).filter(x=>x.w0>0);
+  const wmax=Math.max(1,...bands.map(x=>x.w0));
+  const std=!one||A1.useStd||B1.useStd;
+  $('stairnote').textContent=!one?'你哋兩公婆分開評稅，每人各自一條稅階梯，呢度唔畫；睇上面稅單就知每人交幾多。'
+    :c0===0?'扣除免稅額之後，你嘅應課稅入息係 $0，本身唔使交稅，所以供年金都慳唔到。'
+    :std?'你嘅入息高到行「標準稅率」：入息淨額一律收 15%（超過 $500 萬嘅部分 16%），所以每供 $100 慳返 $15 左右，唔使睇階梯。'
+    :`稅局將你嘅應課稅入息切成一級級，愈高嗰級稅率愈高。供年金扣走嘅錢係由最高嗰級開始扣，所以頭一筆慳得最多（每 $100 慳 $${bands.at(-1)?.r??0}）。`;
+  $('stairs').innerHTML=(std?[]:bands).map(x=>`<div class="step" data-tip="${x.i<4?`第 ${x.i+1} 級 $50,000`:'餘下部分'}：${hk(x.w0)} × ${x.r}% = 稅 ${hk(x.w0*x.r/100)}${x.cut?`<br>供年金扣走 ${hk(x.cut)}，呢級慳 ${hk(x.cut*x.r/100)}`:''}" tabindex="0">
+    <span>${x.i<4?`第 ${x.i+1} 級`:'餘下'} · <b>${x.r}%</b></span>
+    <span class="trk"><i style="width:${x.w1/wmax*100}%"></i>${x.cut?`<i class="cut" style="width:${x.cut/wmax*100}%"></i>`:''}</span>
+    <span>${hk(x.w1*x.r/100)}${x.cut?`<small>慳 ${hk(x.cut*x.r/100)}</small>`:''}</span></div>`).join('');
+  $('stairkey').hidden=std||!bands.length;
+  if(one)console.assert(Math.abs(bands.reduce((s,x)=>s+x.cut*x.r/100,0)-(A1.pro-B1.pro))<.01,"ladder savings != progressive diff");
+  // real cost: premium paid vs tax given back
+  const own=Math.max(0,q-save);
+  $('costnote').textContent=q?`你供 ${hk(q)}，稅局慳返你 ${hk(save)}，即係實際只係出咗 ${hk(own)}。`:'將上面嘅滑桿拉高，就會見到稅局幫你出咗幾多。';
+  $('cost').innerHTML=q?`<i style="width:${save/q*100}%" data-tip="稅局慳返 ${hk(save)}（${(save/q*100).toFixed(1)}%）"></i><i style="width:${own/q*100}%" data-tip="你自己出 ${hk(own)}"></i>`:'';
+  $('costkey').innerHTML=q?`<div>稅局慳返<b>${hk(save)}</b></div><div style="text-align:end">你自己出<b>${hk(own)}</b></div>`:'';
+  const m=inc/12;
+  for(const c of $('chips').children)c.setAttribute('aria-pressed',Math.abs(c.dataset.m-m)<1);
+}
+
+// self-check: GovHK "approach standard rate zone" incomes, no deductions → progressive == standard
+const Y7=Y['2627'];
+for(const [inc,allow] of [[2132500,Y7.basic],[3365000,Y7.married],[4555000,Y7.married+Y7.child]]){
+  const t=tax({income:inc,mpf:0,other:0,allow,qdap:0,cut:0});
+  console.assert(Math.abs(t.pro-t.std)<1,'breakeven mismatch',inc,t);
+}
+console.assert(progressive(200000)===16000,'band total');
+console.assert(Math.round(tax({income:600000,mpf:18000,other:0,allow:145000,qdap:60000,cut:0}).final)===46090,'sample');
+console.assert(Math.round(tax({income:600000,mpf:18000,other:0,vhis:8000,allow:145000,qdap:60000,cut:0}).final)===44730,'vhis');
+const cp={status:'both',kids:0,other:0,vhis:0,fam:0,q:0,mpf:18000};
+console.assert(Math.round(household(Y7,{...cp,inc:600000,sinc:600000,smpf:18000}).final)===112580,'separate');
+console.assert((h=>h.joint&&Math.round(h.final)===99640)(household(Y7,{...cp,inc:1000000,sinc:0,smpf:0})),'joint');
+console.assert(Math.round(household(Y7,{...cp,inc:600000,sinc:600000,smpf:18000,q:120000}).final)===92180,'both 120k');
+
+$('chips').innerHTML=[20000,30000,50000,80000,120000].map(m=>`<button type="button" data-m="${m}">月薪 ${m/10000} 萬</button>`).join('');
+// buttons set a field then fire 'input' so draw and the claude.hot restore both see it
+const setVal=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}))};
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setVal('income',b.dataset.m*12)});
+$('curve').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setVal('qdap',b.dataset.q)});
+const setStyle=s=>{document.documentElement.dataset.style=s;for(const b of $('styles').children)b.setAttribute('aria-pressed',b.dataset.s===s);try{localStorage.qdapStyle=s}catch{}};
+$('styles').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setStyle(b.dataset.s)});
+let saved;try{saved=localStorage.qdapStyle}catch{}
+setStyle(['bank','fresh','paper'].includes(saved)?saved:'bank');
+// one shared tooltip for anything with data-tip (mouse hover and keyboard focus)
+const tip=$('tip');
+const showTip=(el,x,y)=>{tip.innerHTML=el.dataset.tip;const w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=Math.max(8,y-tip.offsetHeight-14)+'px';tip.style.opacity=1};
+document.addEventListener('pointermove',e=>{const el=e.target.closest?.('[data-tip]');el?showTip(el,e.clientX,e.clientY):tip.style.opacity=0});
+document.addEventListener('focusin',e=>{const el=e.target.closest?.('[data-tip]');if(el){const r=el.getBoundingClientRect();showTip(el,r.left+r.width/2,r.top)}else tip.style.opacity=0});
+$('f').addEventListener('input',draw);
+$('f').addEventListener('submit',e=>e.preventDefault());
+draw();
+}
+</script>
+</body>
+</html>
