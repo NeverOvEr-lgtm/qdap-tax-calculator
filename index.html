@@ -7,12 +7,13 @@
 <meta name="description" content="香港薪俸稅扣稅計算機：輸入全年入息、有冇強積金及家庭免稅額，即時計出投保合資格延期年金（QDAP）同自願醫保（VHIS）可以慳幾多稅，附稅單明細同稅階梯圖解。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK:wght@400;600;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK:wght@400;600;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#f4efe4,#0b1220);--paper:light-dark(#fffdf8,#131c2c);--ink:light-dark(#141a24,#efe9dc);--mute:light-dark(#5b6270,#a8afbd);
---teal:light-dark(#0f1b2d,#0a1322);--tealink:light-dark(#1f4e79,#7fb0e0);--claret:light-dark(#8a5a12,#e0b964);--line:light-dark(#e2d8c4,#2a3548);
---num:"Playfair Display","Chiron Hei HK",serif;--heroink:#f3ecdc;--big:#e0b964;--bar:light-dark(#cfd6e2,#34405a);--hot:light-dark(#e0b964,#8a5a12)}
+--bg:light-dark(#f2f6f4,#091412);--paper:light-dark(#ffffff,#10201c);--ink:light-dark(#0d231e,#e8f1ee);--mute:light-dark(#46615a,#9cb7af);
+--teal:light-dark(#004d40,#062822);--tealink:light-dark(#00695c,#4fd1bd);--claret:light-dark(#8f5f0a,#f2cf78);--line:light-dark(#d4e2dd,#264039);
+--field:light-dark(#8aa69d,#3e6157);
+--num:"Plus Jakarta Sans","Chiron Hei HK","Noto Sans HK",system-ui,sans-serif;--heroink:#f4faf7;--big:#f2cf78;--bar:light-dark(#4d7067,#6b877f);--hot:light-dark(#f2cf78,#8c5e08)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Chiron Hei HK","Noto Sans HK",system-ui,sans-serif;overflow-x:clip}
@@ -26,14 +27,14 @@ header::after{content:"$";position:absolute;right:-40px;bottom:-140px;font:900 4
 .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;padding-block:44px 52px;position:relative;align-items:center}
 @media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:28px 34px}}
 .kicker{font-size:15px;opacity:.85;margin:0 0 10px}
-h1{font-weight:900;font-size:clamp(34px,5.4vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:-.01em}
+h1{font-weight:900;font-size:clamp(34px,5.4vw,52px);line-height:1.1;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
 .lede{font-size:17px;opacity:.9;margin:0;max-width:34em}
 .win{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:22px 24px;position:relative;backdrop-filter:blur(2px)}
 .win h2{font-size:17px;font-weight:600;margin:0}
 .winhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .rst{font:inherit;font-size:13px;color:inherit;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 14px;min-height:38px;cursor:pointer;transition:background .2s}
 .rst:hover{background:rgba(255,255,255,.22)}
-.big{font:900 clamp(52px,9vw,88px)/1 var(--num);letter-spacing:-.02em;margin:6px 0 8px;color:var(--big);font-variant-numeric:tabular-nums}
+.big{font:800 clamp(50px,8.6vw,84px)/1 var(--num);letter-spacing:-.03em;margin:6px 0 8px;color:var(--big);font-variant-numeric:tabular-nums}
 #sum{margin:0 0 18px;font-size:15px;opacity:.92;min-height:1.6em}
 .slide+.slide{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.16)}
 .slide label{font-size:15px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -45,12 +46,13 @@ h1{font-weight:900;font-size:clamp(34px,5.4vw,52px);line-height:1.08;margin:0 0 
 /* body */
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;padding-block:32px 56px;align-items:start}
 @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
-fieldset{border:0;border-top:2px solid var(--ink);padding:16px 0 4px;margin:0 0 22px}
-legend{font-weight:900;font-size:22px;padding:0 12px 0 0}
+fieldset{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 22px 8px;margin:0 0 20px;box-shadow:0 8px 24px -14px rgba(0,55,45,.18)}
+legend{float:left;width:100%;font-weight:900;font-size:20px;padding:0 0 12px;margin-bottom:14px;border-bottom:1.5px solid var(--line);color:var(--tealink)}
+legend+*{clear:both}
 label{display:block;font-size:15px;margin-bottom:14px}
 label small,.lbl small{display:block;color:var(--mute);font-size:13px;line-height:1.45}
 [hidden]{display:none!important}.lbl{font-size:15px;margin:0 0 8px}.hint{font-size:13px;color:var(--mute);line-height:1.5;margin:-4px 0 14px}
-input,select{font:inherit;font-size:16px;width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);margin-top:5px;transition:border-color .2s}
+input,select{font:inherit;font-size:16px;width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--field);border-radius:10px;background:var(--paper);color:var(--ink);margin-top:5px;transition:border-color .2s}
 input:hover,select:hover{border-color:var(--tealink)}
 input[type=number]{font-family:var(--num);font-weight:500;font-variant-numeric:tabular-nums}
 :focus-visible{outline:3px solid var(--claret);outline-offset:2px}
@@ -62,11 +64,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--big);border:3px solid var(--claret)}
 
 /* receipt */
-.receipt{background:var(--paper);padding:26px 24px 30px;position:relative;box-shadow:0 18px 40px -20px rgba(10,20,40,.4);
- --z:radial-gradient(circle at 8px 0,transparent 7px,var(--paper) 7.5px);}
-.receipt::before,.receipt::after{content:"";position:absolute;left:0;right:0;height:10px;background:var(--z);background-size:16px 10px}
-.receipt::before{top:-9px;transform:scaleY(-1)}
-.receipt::after{bottom:-9px}
+.receipt{background:var(--paper);padding:26px 24px 30px;position:relative;border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 36px -18px rgba(0,55,45,.22)}
 @media(min-width:821px){.receipt{position:sticky;top:20px}}
 .receipt h2{font-size:22px;font-weight:900;margin:0 0 2px}
 .receipt .sub{color:var(--mute);font-size:13px;margin:0 0 16px;padding-bottom:14px;border-bottom:1.5px dashed var(--line)}
@@ -120,7 +118,7 @@ tr:last-child td{font-weight:900;font-size:17px;border-bottom:3px double var(--i
 .cost i{display:block;height:100%;background:var(--bar);border-radius:4px;transition:width .45s cubic-bezier(.2,.8,.2,1);min-width:4px}
 .cost i:first-child{background:var(--hot)}
 .costkey{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.costkey b{display:block;font:900 clamp(24px,4vw,34px)/1.15 var(--num);font-variant-numeric:tabular-nums}
+.costkey b{display:block;font:800 clamp(24px,4vw,34px)/1.15 var(--num);font-variant-numeric:tabular-nums}
 .costkey div:first-child b{color:var(--hot)}
 #tip{position:fixed;z-index:9;pointer-events:none;max-width:240px;padding:8px 11px;border-radius:8px;background:var(--paper);color:var(--ink);font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transition:opacity .12s}
 @media(prefers-reduced-motion:reduce){.trk i,.cost i{transition:none}}
