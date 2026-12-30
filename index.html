@@ -186,6 +186,12 @@ footer p{font-size:13px;color:var(--mute);margin:0;max-width:80ch}
     <label>受保人 2<input id="vh2" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>
     <label>受保人 3<input id="vh3" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>
     <label>受保人 4<input id="vh4" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>
+    <label hidden>受保人 5<input id="vh5" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>
+    <label hidden>受保人 6<input id="vh6" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>
+    <label hidden>受保人 7<input id="vh7" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>
+    <label hidden>受保人 8<input id="vh8" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>
+    <label hidden>受保人 9<input id="vh9" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>
+    <label hidden>受保人 10<input id="vh10" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>
    </div>
    <button type="button" class="addbtn" id="addvh">+ 新增受保家庭成員（最多 10 人）</button>
   </fieldset>
@@ -322,6 +328,10 @@ function draw(){
   const qPaid=n('qdapNum'),q=Math.min(qPaid,qcap);
   $('qdap').value=q;
   $('vhslide').value=Math.min(n('vh1'),8000);
+  // show every insured row up to the last filled one, so values put back after a page update are visible
+  const vhRows=[...$('vhlist').children],lastVh=vhInputs().findLastIndex(el=>el.value!=='');
+  vhRows.forEach((l,i)=>{if(i<=lastVh)l.hidden=false});
+  $('addvh').hidden=vhRows.every(l=>!l.hidden);
   const extraVh=vhInputs().slice(1).some(el=>Number(el.value)>0);
   $('vhlbl').textContent=extraVh?'自願醫保（自己＋家人）':'自願醫保保費（VHIS）';
   $('qv').textContent=qPaid>q?`${hk(q)}（實付 ${hk(qPaid)}）`:hk(q);
@@ -416,26 +426,28 @@ $('chips').innerHTML=[20000,30000,50000,80000,120000].map(m=>`<button type="butt
 const setVal=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}))};
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setVal('income',b.dataset.m*12)});
 $('mpfchips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setVal('mpf',b.dataset.mpf==='none'?'0':'')});
-$('addvh').addEventListener('click',()=>{
-  const k=vhInputs().length+1;
-  if(k>10)return;
-  $('vhlist').insertAdjacentHTML('beforeend',`<label>受保人 ${k}<input id="vh${k}" type="number" inputmode="numeric" min="0" step="100" placeholder="0"></label>`);
-  if(k>=10)$('addvh').hidden=true;
-});
+$('addvh').addEventListener('click',()=>{[...$('vhlist').children].find(l=>l.hidden).hidden=false;draw()});
 $('curve').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setVal('qdap',b.dataset.q)});
 // one shared tooltip for anything with data-tip (mouse hover and keyboard focus)
 const tip=$('tip');
 const showTip=(el,x,y)=>{tip.innerHTML=el.dataset.tip;const w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=Math.max(8,y-tip.offsetHeight-14)+'px';tip.style.opacity=1};
 document.addEventListener('pointermove',e=>{const el=e.target.closest?.('[data-tip]');el?showTip(el,e.clientX,e.clientY):tip.style.opacity=0});
 document.addEventListener('focusin',e=>{const el=e.target.closest?.('[data-tip]');if(el){const r=el.getBoundingClientRect();showTip(el,r.left+r.width/2,r.top)}else tip.style.opacity=0});
+let wasBoth=false;
 $('f').addEventListener('input',e=>{
-  if(e.target.id==='qdap')$('qdapNum').value=$('qdap').value;
+  // go through setVal so the premium box itself is remembered across a page update (the slider alone is capped at the single-person limit then)
+  if(e.target.id==='qdap')return setVal('qdapNum',$('qdap').value);
+  if(e.target.id==='status'){
+    const both=$('status').value==='both';
+    if(wasBoth&&!both&&n('qdapNum')>60000)$('qdapNum').value=60000;
+    wasBoth=both;
+  }
   if(e.target.id==='vhslide')$('vh1').value=$('vhslide').value==='0'?'':$('vhslide').value;
   draw();
 });
 $('f').addEventListener('reset',()=>{
-  while($('vhlist').children.length>4)$('vhlist').lastElementChild.remove();
-  $('addvh').hidden=false;
+  [...$('vhlist').children].forEach((l,i)=>l.hidden=i>3);
+  wasBoth=false;
   setTimeout(draw,0);
 });
 $('f').addEventListener('submit',e=>e.preventDefault());
